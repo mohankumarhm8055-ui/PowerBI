@@ -1,0 +1,95 @@
+table Dim_Date
+	lineageTag: cce4769a-449b-5074-929b-af79a69fd3ec
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 33b6d86f-53e6-5400-b9ff-fcfc491039cd
+		summarizeBy: none
+		sourceColumn: [Date]
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year = YEAR(Dim_Date[Date])
+		dataType: int64
+		formatString: 0
+		lineageTag: bd806b98-1b62-571d-9a88-b622efe47cce
+		summarizeBy: none
+
+	column Quarter = "Q" & QUARTER(Dim_Date[Date])
+		dataType: string
+		lineageTag: d13e1de0-5387-51f0-a01a-689898a05137
+		summarizeBy: none
+
+	column MonthNum = MONTH(Dim_Date[Date])
+		dataType: int64
+		isHidden
+		lineageTag: 82d63d61-768d-556f-ab3a-5fdf6c7edf5f
+		summarizeBy: none
+
+	column MonthName = FORMAT(Dim_Date[Date], "MMM")
+		dataType: string
+		lineageTag: d6bae505-2eb6-5811-a5b6-d511bcfb1621
+		summarizeBy: none
+		sortByColumn: MonthNum
+
+	column MonthYear = FORMAT(Dim_Date[Date], "MMM YYYY")
+		dataType: string
+		lineageTag: e9cb48ae-802f-5bdb-bad8-82189b16fcdb
+		summarizeBy: none
+		sortByColumn: MonthYearSort
+
+	column MonthYearSort = YEAR(Dim_Date[Date]) * 100 + MONTH(Dim_Date[Date])
+		dataType: int64
+		isHidden
+		lineageTag: 19c98f8c-6443-5931-b123-0716f16d86a6
+		summarizeBy: none
+
+	column DayOfWeekNum = WEEKDAY(Dim_Date[Date], 2)
+		dataType: int64
+		isHidden
+		lineageTag: 8a155e63-0fa6-5fdc-a608-b2f386467bd8
+		summarizeBy: none
+
+	column DayName = FORMAT(Dim_Date[Date], "ddd")
+		dataType: string
+		lineageTag: 0e7c8c7d-ccfd-53aa-9181-8a7cf6b3e4b1
+		summarizeBy: none
+		sortByColumn: DayOfWeekNum
+
+	column DayType = IF(WEEKDAY(Dim_Date[Date], 2) >= 6, "Weekend", "Weekday")
+		dataType: string
+		lineageTag: c2eed80c-f6e9-5760-86a0-3e2070337509
+		summarizeBy: none
+
+	column Season =
+			SWITCH(
+			    MONTH(Dim_Date[Date]),
+			    12, "Winter (Dec-Feb)", 1, "Winter (Dec-Feb)", 2, "Winter (Dec-Feb)",
+			    3, "Summer (Mar-May)", 4, "Summer (Mar-May)", 5, "Summer (Mar-May)",
+			    6, "Monsoon (Jun-Sep)", 7, "Monsoon (Jun-Sep)", 8, "Monsoon (Jun-Sep)", 9, "Monsoon (Jun-Sep)",
+			    "Post-Monsoon (Oct-Nov)"
+			)
+		dataType: string
+		lineageTag: d0f0f55d-525f-5f0d-a05d-43e6363f875a
+		summarizeBy: none
+		sortByColumn: SeasonSort
+
+	column SeasonSort =
+			SWITCH(
+			    MONTH(Dim_Date[Date]),
+			    12, 1, 1, 1, 2, 1,
+			    3, 2, 4, 2, 5, 2,
+			    6, 3, 7, 3, 8, 3, 9, 3,
+			    4
+			)
+		dataType: int64
+		isHidden
+		lineageTag: a2bba4e7-b61c-5817-8b3c-189a0fb86a66
+		summarizeBy: none
+
+	partition Dim_Date = calculated
+		mode: import
+		source = CALENDAR(DATE(2023, 1, 1), DATE(2024, 12, 31))

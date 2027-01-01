@@ -1,0 +1,122 @@
+table Dim_City
+	lineageTag: 58751558-26d2-56f5-92ac-e1051b58cbbb
+
+	column City
+		dataType: string
+		isKey
+		dataCategory: City
+		lineageTag: 3388cddd-df69-5013-92f1-454cb4584f91
+		summarizeBy: none
+		sourceColumn: [City]
+
+	column State
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: 740469df-b033-5447-a187-f285dea15127
+		summarizeBy: none
+		sourceColumn: [State]
+
+	column Region
+		dataType: string
+		lineageTag: f08db59f-c1c6-5da7-8cd3-e83702945d2b
+		summarizeBy: none
+		sourceColumn: [Region]
+
+	column 'City Tier'
+		dataType: string
+		lineageTag: 844dbb4a-876f-51c8-95d1-87c107d40fee
+		summarizeBy: none
+		sourceColumn: [City Tier]
+
+	column 'City Safety Tier'
+		dataType: string
+		lineageTag: 691900b9-31f6-50d1-8309-e0e65960ebf6
+		summarizeBy: none
+		sourceColumn: [City Safety Tier]
+
+	column Country
+		dataType: string
+		dataCategory: Country
+		lineageTag: 556f119b-573e-568f-b8c8-0c7f43d77546
+		summarizeBy: none
+		sourceColumn: [Country]
+
+	column Latitude
+		dataType: double
+		dataCategory: Latitude
+		lineageTag: 06941e0b-077d-50ca-b950-d2a5b729274d
+		summarizeBy: average
+		sourceColumn: [Latitude]
+
+	column Longitude
+		dataType: double
+		dataCategory: Longitude
+		lineageTag: 4c44ee72-73c3-5b39-b28a-f8806b4b891a
+		summarizeBy: average
+		sourceColumn: [Longitude]
+
+	partition Dim_City = calculated
+		mode: import
+		source =
+			DATATABLE(
+			    "City", STRING,
+			    "State", STRING,
+			    "Region", STRING,
+			    "City Tier", STRING,
+			    "City Safety Tier", STRING,
+			    "Country", STRING,
+			    "Latitude", DOUBLE,
+			    "Longitude", DOUBLE,
+			    {
+			    {"Agra", "Uttar Pradesh", "North", "Tier-2", "Critical (≥40%)", "India", 27.1767, 78.0081},
+			    {"Ahmedabad", "Gujarat", "West", "Tier-1 Metro", "High Risk (20–39%)", "India", 23.0225, 72.5714},
+			    {"Amritsar", "Punjab", "North", "Tier-2", "Critical (≥40%)", "India", 31.634, 74.8723},
+			    {"Asansol Durgapur", "West Bengal", "East", "Tier-2", "Critical (≥40%)", "India", 23.6833, 86.9833},
+			    {"Aurangabad", "Maharashtra", "West", "Tier-2", "High Risk (20–39%)", "India", 19.8762, 75.3433},
+			    {"Bengaluru", "Karnataka", "South", "Tier-1 Metro", "Moderate (10–19%)", "India", 12.9716, 77.5946},
+			    {"Bhopal", "Madhya Pradesh", "Central", "Tier-2", "Low Lethality (<10%)", "India", 23.2599, 77.4126},
+			    {"Chandigarh", "Chandigarh", "North", "Tier-2", "High Risk (20–39%)", "India", 30.7333, 76.7794},
+			    {"Chennai", "Tamil Nadu", "South", "Tier-1 Metro", "Moderate (10–19%)", "India", 13.0827, 80.2707},
+			    {"Coimbatore", "Tamil Nadu", "South", "Tier-2", "High Risk (20–39%)", "India", 11.0168, 76.9558},
+			    {"Delhi", "Delhi", "North", "Tier-1 Metro", "High Risk (20–39%)", "India", 28.6139, 77.209},
+			    {"Dhanbad", "Jharkhand", "East", "Tier-2", "Critical (≥40%)", "India", 23.7957, 86.4304},
+			    {"Faridabad", "Haryana", "North", "Tier-2", "High Risk (20–39%)", "India", 28.4089, 77.3178},
+			    {"Ghaziabad", "Uttar Pradesh", "North", "Tier-2", "High Risk (20–39%)", "India", 28.6692, 77.4538},
+			    {"Gwalior", "Madhya Pradesh", "Central", "Tier-2", "Moderate (10–19%)", "India", 26.2183, 78.1828},
+			    {"Hyderabad", "Telangana", "South", "Tier-1 Metro", "Low Lethality (<10%)", "India", 17.385, 78.4867},
+			    {"Indore", "Madhya Pradesh", "Central", "Tier-2", "Low Lethality (<10%)", "India", 22.7196, 75.8577},
+			    {"Jabalpur", "Madhya Pradesh", "Central", "Tier-2", "Moderate (10–19%)", "India", 23.1815, 79.9864},
+			    {"Jaipur", "Rajasthan", "West", "Tier-2", "High Risk (20–39%)", "India", 26.9124, 75.7873},
+			    {"Jamshedpur", "Jharkhand", "East", "Tier-2", "Critical (≥40%)", "India", 22.8046, 86.2029},
+			    {"Jodhpur", "Rajasthan", "West", "Tier-2", "High Risk (20–39%)", "India", 26.2389, 73.0243},
+			    {"Kannur", "Kerala", "South", "Tier-2", "Low Lethality (<10%)", "India", 11.8745, 75.3704},
+			    {"Kanpur", "Uttar Pradesh", "North", "Tier-2", "High Risk (20–39%)", "India", 26.4499, 80.3319},
+			    {"Kochi", "Kerala", "South", "Tier-2", "Low Lethality (<10%)", "India", 9.9312, 76.2673},
+			    {"Kolkata", "West Bengal", "East", "Tier-1 Metro", "Low Lethality (<10%)", "India", 22.5726, 88.3639},
+			    {"Kollam", "Kerala", "South", "Tier-2", "Low Lethality (<10%)", "India", 8.8932, 76.6141},
+			    {"Kota", "Rajasthan", "West", "Tier-2", "Moderate (10–19%)", "India", 25.2138, 75.8648},
+			    {"Kozhikode", "Kerala", "South", "Tier-2", "Low Lethality (<10%)", "India", 11.2588, 75.7804},
+			    {"Lucknow", "Uttar Pradesh", "North", "Tier-2", "High Risk (20–39%)", "India", 26.8467, 80.9462},
+			    {"Ludhiana", "Punjab", "North", "Tier-2", "Critical (≥40%)", "India", 30.901, 75.8573},
+			    {"Madurai", "Tamil Nadu", "South", "Tier-2", "High Risk (20–39%)", "India", 9.9252, 78.1198},
+			    {"Malappuram", "Kerala", "South", "Tier-2", "Low Lethality (<10%)", "India", 11.051, 76.0711},
+			    {"Meerut", "Uttar Pradesh", "North", "Tier-2", "High Risk (20–39%)", "India", 28.9845, 77.7064},
+			    {"Mumbai", "Maharashtra", "West", "Tier-1 Metro", "Moderate (10–19%)", "India", 19.076, 72.8777},
+			    {"Nagpur", "Maharashtra", "West", "Tier-2", "High Risk (20–39%)", "India", 21.1458, 79.0882},
+			    {"Nashik", "Maharashtra", "West", "Tier-2", "High Risk (20–39%)", "India", 19.9975, 73.7898},
+			    {"Patna", "Bihar", "East", "Tier-2", "Critical (≥40%)", "India", 25.5941, 85.1376},
+			    {"Prayagraj", "Uttar Pradesh", "North", "Tier-2", "High Risk (20–39%)", "India", 25.4358, 81.8463},
+			    {"Pune", "Maharashtra", "West", "Tier-1 Metro", "High Risk (20–39%)", "India", 18.5204, 73.8567},
+			    {"Raipur", "Chhattisgarh", "Central", "Tier-2", "High Risk (20–39%)", "India", 21.2514, 81.6296},
+			    {"Rajkot", "Gujarat", "West", "Tier-2", "High Risk (20–39%)", "India", 22.3039, 70.8022},
+			    {"Srinagar", "Jammu & Kashmir", "North", "Tier-2", "Moderate (10–19%)", "India", 34.0837, 74.7973},
+			    {"Surat", "Gujarat", "West", "Tier-2", "Critical (≥40%)", "India", 21.1702, 72.8311},
+			    {"Thiruvananthapuram", "Kerala", "South", "Tier-2", "Low Lethality (<10%)", "India", 8.5241, 76.9366},
+			    {"Thrissur", "Kerala", "South", "Tier-2", "Low Lethality (<10%)", "India", 10.5276, 76.2144},
+			    {"Tiruchirappalli", "Tamil Nadu", "South", "Tier-2", "High Risk (20–39%)", "India", 10.7905, 78.7047},
+			    {"Vadodara", "Gujarat", "West", "Tier-2", "High Risk (20–39%)", "India", 22.3072, 73.1812},
+			    {"Varanasi", "Uttar Pradesh", "North", "Tier-2", "Critical (≥40%)", "India", 25.3176, 82.9739},
+			    {"Vijayawada", "Andhra Pradesh", "South", "Tier-2", "High Risk (20–39%)", "India", 16.5062, 80.648},
+			    {"Visakhapatnam", "Andhra Pradesh", "South", "Tier-2", "High Risk (20–39%)", "India", 17.6868, 83.2185}
+			    }
+			)

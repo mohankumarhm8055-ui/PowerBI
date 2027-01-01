@@ -1,0 +1,11 @@
+relationship 3ee3c996-e24e-50be-a810-3f35c82c343d
+	fromColumn: Fact_Accidents.Date
+	toColumn: Dim_Date.Date
+
+relationship f927a618-f610-51ff-8b2d-bfdec4241295
+	fromColumn: Fact_Accidents.Hour
+	toColumn: Dim_Hour.Hour
+
+relationship 97005b54-853c-5f50-b799-382a73300201
+	fromColumn: Fact_Accidents.City
+	toColumn: Dim_City.City

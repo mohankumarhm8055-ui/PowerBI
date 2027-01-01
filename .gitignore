@@ -1,0 +1,13 @@
+# Power BI local caches & temporary files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/unappliedChanges.json
+**/.pbi/mashup.cache
+
+# Python & OS files
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+edge_prof/
+chrome_prof/

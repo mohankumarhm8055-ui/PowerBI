@@ -1,0 +1,58 @@
+table Dim_Hour
+	lineageTag: e9f74d0d-eab3-5a02-a979-eb184967d4d4
+
+	column Hour
+		dataType: int64
+		isKey
+		formatString: 00
+		lineageTag: 47b2e038-6ae8-53e4-b332-bad16076f7c9
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	column HourLabel = FORMAT(Dim_Hour[Hour], "00") & ":00"
+		dataType: string
+		lineageTag: 8386a479-8fe0-5acb-b0ba-718a37684af6
+		summarizeBy: none
+		sortByColumn: Hour
+
+	column TimeBand =
+			SWITCH(
+			    TRUE(),
+			    Dim_Hour[Hour] <= 5, "Night (00-05)",
+			    Dim_Hour[Hour] <= 9, "Morning Rush (06-09)",
+			    Dim_Hour[Hour] <= 15, "Midday (10-15)",
+			    Dim_Hour[Hour] <= 19, "Evening Rush (16-19)",
+			    "Late Evening (20-23)"
+			)
+		dataType: string
+		lineageTag: 07045ee5-b2d2-5ee0-9bd3-b5d4619a7a3a
+		summarizeBy: none
+		sortByColumn: TimeBandSort
+
+	column TimeBandSort =
+			SWITCH(
+			    TRUE(),
+			    Dim_Hour[Hour] <= 5, 1,
+			    Dim_Hour[Hour] <= 9, 2,
+			    Dim_Hour[Hour] <= 15, 3,
+			    Dim_Hour[Hour] <= 19, 4,
+			    5
+			)
+		dataType: int64
+		isHidden
+		lineageTag: 7d5043d9-c640-5de9-8030-109f7934445b
+		summarizeBy: none
+
+	column DayNight = IF(Dim_Hour[Hour] >= 6 && Dim_Hour[Hour] <= 17, "Daytime (06-17h)", "Nighttime (18-05h)")
+		dataType: string
+		lineageTag: 75de40ad-d1c0-5e39-a9e7-ab44676848c9
+		summarizeBy: none
+
+	column IsPeakHour = IF(Dim_Hour[Hour] IN {17, 18, 19}, "Peak (17-19h)", "Off-Peak")
+		dataType: string
+		lineageTag: 7a17c0f2-1102-5207-832f-c66328bf1168
+		summarizeBy: none
+
+	partition Dim_Hour = calculated
+		mode: import
+		source = GENERATESERIES(0, 23, 1)

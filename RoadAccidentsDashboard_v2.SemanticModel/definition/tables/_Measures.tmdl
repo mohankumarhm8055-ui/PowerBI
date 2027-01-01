@@ -1,0 +1,211 @@
+table _Measures
+	lineageTag: 98c4cfbc-367b-50c6-8ab9-5b4daa02e57c
+
+	measure 'Total Accidents' = COUNTROWS(Fact_Accidents)
+		formatString: #,0
+		displayFolder: Core KPIs
+		lineageTag: 40e23bfe-670b-566a-91a4-47ef75f40521
+
+	measure 'Fatal Accidents' = CALCULATE(COUNTROWS(Fact_Accidents), Fact_Accidents[Severity] = "Fatal")
+		formatString: #,0
+		displayFolder: Core KPIs
+		lineageTag: 712bac67-1a0f-515f-ae49-1d88f60ea16e
+
+	measure 'Injury Accidents' = CALCULATE(COUNTROWS(Fact_Accidents), Fact_Accidents[Severity] = "Injury")
+		formatString: #,0
+		displayFolder: Core KPIs
+		lineageTag: c66c8516-632e-5568-a8e8-feeb7859a9d7
+
+	measure 'No Injury Accidents' = CALCULATE(COUNTROWS(Fact_Accidents), Fact_Accidents[Severity] = "No Injury")
+		formatString: #,0
+		displayFolder: Core KPIs
+		lineageTag: d9378a31-431e-57bc-9495-9798ae1c393c
+
+	measure 'Total Killed' = SUM(Fact_Accidents[Killed])
+		formatString: #,0
+		displayFolder: Core KPIs
+		lineageTag: be2f5f7e-4041-5944-a0b8-d47811cb3b6b
+
+	measure 'Total Injured' = SUM(Fact_Accidents[Injured])
+		formatString: #,0
+		displayFolder: Core KPIs
+		lineageTag: 8963626a-c9d2-5452-9e90-fa62959623e9
+
+	measure 'Total Casualties' = [Total Killed] + [Total Injured]
+		formatString: #,0
+		displayFolder: Core KPIs
+		lineageTag: 2d89bda9-0124-50dc-8e82-9150b7f1300b
+
+	measure 'Multi-Fatal Accidents' = CALCULATE(COUNTROWS(Fact_Accidents), Fact_Accidents[Killed] >= 2)
+		formatString: #,0
+		displayFolder: Severe Incidents
+		lineageTag: a18ec409-ad47-52ce-a8b2-104d33fdea06
+
+	measure 'Mass Casualty Accidents' = CALCULATE(COUNTROWS(Fact_Accidents), Fact_Accidents[Casualties] >= 5)
+		formatString: #,0
+		displayFolder: Severe Incidents
+		lineageTag: 5153a17a-7ab8-5570-bc30-b23b4eed275d
+
+	measure 'Total Risk Score' = SUM(Fact_Accidents[Risk Score])
+		formatString: #,0
+		displayFolder: Severe Incidents
+		lineageTag: c62e74d3-3154-5b81-b3cf-41421c544f72
+
+	measure 'Avg Risk Index' = DIVIDE([Total Risk Score], [Total Accidents], 0)
+		formatString: 0.00
+		displayFolder: Severe Incidents
+		lineageTag: 276fce94-2bf0-58c3-8d82-f231a1af46a5
+
+	measure 'Fatality Rate %' = DIVIDE([Fatal Accidents], [Total Accidents], 0)
+		formatString: 0.0%
+		displayFolder: Rates & Ratios
+		lineageTag: a78308c5-d2ff-5b90-bb85-349e9e801016
+
+	measure 'India Avg Fatality Rate %' = CALCULATE([Fatality Rate %], ALL(Dim_City), ALL(Fact_Accidents[City]))
+		formatString: 0.0%
+		displayFolder: Rates & Ratios
+		lineageTag: defb9f3b-5717-5e5d-900b-4143ed5c7ad6
+
+	measure 'Fatality Index vs India' = DIVIDE([Fatality Rate %], [India Avg Fatality Rate %], 0)
+		formatString: 0.00"x"
+		displayFolder: Rates & Ratios
+		lineageTag: 0d6cec82-cb3b-5197-94c4-cb12c5d11ad3
+
+	measure 'Injury Rate %' = DIVIDE([Injury Accidents], [Total Accidents], 0)
+		formatString: 0.0%
+		displayFolder: Rates & Ratios
+		lineageTag: 95688c57-c043-5730-9ad6-8cef96cce779
+
+	measure 'Killed per Fatal Accident' = DIVIDE([Total Killed], [Fatal Accidents], 0)
+		formatString: 0.00
+		displayFolder: Rates & Ratios
+		lineageTag: 1d613b63-0d40-5620-9aba-d061eb7266e9
+
+	measure 'Casualties per Accident' = DIVIDE([Total Casualties], [Total Accidents], 0)
+		formatString: 0.00
+		displayFolder: Rates & Ratios
+		lineageTag: 2c771144-072a-5819-b6ac-62da1672a6ef
+
+	measure 'Killed per 100 Accidents' = DIVIDE([Total Killed] * 100, [Total Accidents], 0)
+		formatString: 0.0
+		displayFolder: Rates & Ratios
+		lineageTag: e3d1e7ff-0204-50e0-ae55-3faba2c796f4
+
+	measure 'Cities Covered' = DISTINCTCOUNT(Fact_Accidents[City])
+		formatString: #,0
+		displayFolder: Geography & Time
+		lineageTag: f5497522-76a6-57ed-9236-7b2fda256510
+
+	measure 'States Covered' = DISTINCTCOUNT(Dim_City[State])
+		formatString: #,0
+		displayFolder: Geography & Time
+		lineageTag: 5ed7f4ee-ea82-5d8b-8174-05ba2081cd33
+
+	measure 'Regions Covered' = DISTINCTCOUNT(Dim_City[Region])
+		formatString: #,0
+		displayFolder: Geography & Time
+		lineageTag: 5ad6c358-e99f-545e-b60c-f6947b833063
+
+	measure 'Avg Daily Accidents' = DIVIDE([Total Accidents], DISTINCTCOUNT(Fact_Accidents[Date]), 0)
+		formatString: #,0.0
+		displayFolder: Geography & Time
+		lineageTag: 2bb1c2be-16ac-53ac-aa56-3333db806fa9
+
+	measure 'Evening Rush Share %' = DIVIDE(CALCULATE([Total Accidents], Dim_Hour[Hour] IN {17, 18, 19}), [Total Accidents], 0)
+		formatString: 0.0%
+		displayFolder: Geography & Time
+		lineageTag: 23d432ca-c1b4-5082-b49a-3d7f27b7917f
+
+	measure 'Nighttime Share %' = DIVIDE(CALCULATE([Total Accidents], Dim_Hour[DayNight] = "Nighttime (18-05h)"), [Total Accidents], 0)
+		formatString: 0.0%
+		displayFolder: Geography & Time
+		lineageTag: 3924fda9-ec75-5de5-831e-1b6a5881a236
+
+	measure 'Weekend Accidents' = CALCULATE([Total Accidents], Dim_Date[DayType] = "Weekend")
+		formatString: #,0
+		displayFolder: Geography & Time
+		lineageTag: 1cac1877-893a-5e24-91d4-793a2a9adab1
+
+	measure 'Peak Hour Label' =
+			VAR TopHr = TOPN(1, ALLSELECTED(Dim_Hour[HourLabel]), [Total Accidents], DESC)
+			RETURN CONCATENATEX(TopHr, Dim_Hour[HourLabel], ", ")
+		displayFolder: Geography & Time
+		lineageTag: e9913aec-c8b9-5e36-a63a-78963277dcc5
+
+	measure 'Top City' =
+			VAR TopC = TOPN(1, ALLSELECTED(Dim_City[City]), [Total Accidents], DESC)
+			RETURN CONCATENATEX(TopC, Dim_City[City], ", ")
+		displayFolder: Geography & Time
+		lineageTag: bffb3ee2-9595-577f-aff8-170b7ccc1ba2
+
+	measure 'Most Lethal City' =
+			VAR TopL = TOPN(1, ALLSELECTED(Dim_City[City]), [Fatality Rate %], DESC)
+			RETURN CONCATENATEX(TopL, Dim_City[City], ", ")
+		displayFolder: Geography & Time
+		lineageTag: 4d4cadf4-bc8c-5a0f-ae52-bff84ace308e
+
+	measure 'Highest Risk Region' =
+			VAR TopR = TOPN(1, ALLSELECTED(Dim_City[Region]), [Fatality Rate %], DESC)
+			RETURN CONCATENATEX(TopR, Dim_City[Region], ", ")
+		displayFolder: Geography & Time
+		lineageTag: 4654b588-cf74-5720-b43e-9747716f72f8
+
+	measure 'Over-speeding Share %' = DIVIDE(CALCULATE([Total Accidents], Fact_Accidents[Cause] = "Over-speeding"), [Total Accidents], 0)
+		formatString: 0.0%
+		displayFolder: Risk & Users
+		lineageTag: 5efca232-0858-5424-bf33-2fb67178e189
+
+	measure 'Two-Wheeler Share %' = DIVIDE(CALCULATE([Total Accidents], Fact_Accidents[Road User] = "Two-Wheelers"), [Total Accidents], 0)
+		formatString: 0.0%
+		displayFolder: Risk & Users
+		lineageTag: 89a74e3c-7408-5dd4-87e7-a7ebf97c0945
+
+	measure 'Pedestrian Share %' = DIVIDE(CALCULATE([Total Accidents], Fact_Accidents[Road User] = "Pedestrians"), [Total Accidents], 0)
+		formatString: 0.0%
+		displayFolder: Risk & Users
+		lineageTag: dc19106c-113b-5eb9-878f-0f84c5825a7b
+
+	measure 'Accidents YoY %' =
+			VAR CurrVal = [Total Accidents]
+			VAR PrevVal = CALCULATE([Total Accidents], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+			RETURN IF(NOT ISBLANK(PrevVal) && PrevVal > 0, DIVIDE(CurrVal - PrevVal, PrevVal))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Time Intelligence
+		lineageTag: 5dc586ec-c792-589d-9af7-2bf8b20cf016
+
+	measure 'Dynamic Executive Insight' =
+			VAR _Acc = FORMAT([Total Accidents], "#,0")
+			VAR _Kill = FORMAT([Total Killed], "#,0")
+			VAR _Rate = FORMAT([Fatality Rate %], "0.0%")
+			VAR _City = [Top City]
+			VAR _Lethal = [Most Lethal City]
+			VAR _Peak = [Peak Hour Label]
+			VAR _OS = FORMAT([Over-speeding Share %], "0.0%")
+			VAR _TW = FORMAT([Two-Wheeler Share %], "0.0%")
+			RETURN
+			    "Current selection: " & _Acc & " accidents & " & _Kill & " deaths (" & _Rate & " fatal rate). " &
+			    "Highest volume: " & _City & "  |  Most lethal: " & _Lethal & "  |  Peak hour: " & _Peak & ". " &
+			    "Over-speeding drives " & _OS & " of incidents; Two-Wheelers represent " & _TW & "."
+		displayFolder: Dynamic Narratives
+		lineageTag: a6486f32-f0d9-5efc-86dc-269378287cdf
+
+	measure 'Fatality Color' =
+			SWITCH(
+			    TRUE(),
+			    [Fatality Rate %] >= 0.40, "#C0392B",
+			    [Fatality Rate %] >= 0.20, "#D97706",
+			    "#0D9488"
+			)
+		displayFolder: Dynamic Narratives
+		lineageTag: 3d5601ff-e365-5404-b607-e1357dfd4c38
+
+	column Hidden
+		dataType: int64
+		isHidden
+		lineageTag: f4d8fb6e-3b95-595e-9cfc-d2f0e8b7584d
+		summarizeBy: none
+		sourceColumn: [Hidden]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Hidden", 1)

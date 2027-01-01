@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "p1_exec_overview",
+    "p2_geo_map",
+    "p3_city_scorecard",
+    "p4_temporal_season",
+    "p5_risk_users",
+    "p6_ai_explorer"
+  ],
+  "activePageName": "p1_exec_overview"
+}

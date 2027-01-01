@@ -1,0 +1,174 @@
+table Fact_Accidents
+	lineageTag: 29a8981c-fc1b-5964-b880-250b6463ebee
+
+	column 'Accident ID'
+		dataType: string
+		lineageTag: 013cbf24-75c0-55f7-8fe2-4568cf402ec4
+		summarizeBy: none
+		sourceColumn: Accident ID
+
+	column Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d7ff0398-720b-5556-95ae-0a9f30fd831e
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Time
+		dataType: string
+		lineageTag: b8f99e0a-04a5-5392-8684-35e162662b37
+		summarizeBy: none
+		sourceColumn: Time
+
+	column Hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 65bc3696-3d7b-5e9c-a9cb-315e7d27cd34
+		summarizeBy: none
+		sourceColumn: Hour
+
+	column City
+		dataType: string
+		dataCategory: City
+		lineageTag: aead158a-5049-5e2b-b30d-1c78cf42b63f
+		summarizeBy: none
+		sourceColumn: City
+
+	column 'Road Type'
+		dataType: string
+		lineageTag: 8feccf4c-33f7-573f-aa7f-10b205c944c7
+		summarizeBy: none
+		sourceColumn: Road Type
+
+	column 'Junction Type'
+		dataType: string
+		lineageTag: c7e5e87e-ec78-5d19-bc7f-20d9f0d6659c
+		summarizeBy: none
+		sourceColumn: Junction Type
+
+	column Weather
+		dataType: string
+		lineageTag: 178f53ae-ab9c-5f86-a9a4-c189a660c0f2
+		summarizeBy: none
+		sourceColumn: Weather
+
+	column 'Traffic Congestion'
+		dataType: string
+		lineageTag: b6816090-1145-57eb-96ff-2de4d53a9581
+		summarizeBy: none
+		sourceColumn: Traffic Congestion
+
+	column Cause
+		dataType: string
+		lineageTag: b1174bca-e809-5d99-ae92-0092a524d857
+		summarizeBy: none
+		sourceColumn: Cause
+
+	column 'Road User'
+		dataType: string
+		lineageTag: ed9e333c-fd21-5987-bc8f-2535a6ad0557
+		summarizeBy: none
+		sourceColumn: Road User
+
+	column Severity
+		dataType: string
+		lineageTag: 3c886020-8324-572e-b8f1-985c1d92d614
+		summarizeBy: none
+		sourceColumn: Severity
+		sortByColumn: 'Severity Order'
+
+	column Killed
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30136756-7959-5931-a8bc-2ce1faacbeb8
+		summarizeBy: sum
+		sourceColumn: Killed
+
+	column Injured
+		dataType: int64
+		formatString: #,0
+		lineageTag: bb4795fb-19ba-5dfc-a824-a1818096d5b1
+		summarizeBy: sum
+		sourceColumn: Injured
+
+	column Casualties = Fact_Accidents[Killed] + Fact_Accidents[Injured]
+		dataType: int64
+		formatString: #,0
+		lineageTag: bcb70597-2593-5b5e-bdfa-1dc8f9d0488a
+		summarizeBy: sum
+
+	column 'Severity Order'
+		dataType: int64
+		isHidden
+		lineageTag: 61e80b1a-93e2-543d-bb0d-0e657d144a57
+		summarizeBy: none
+		sourceColumn: Severity Order
+
+	column 'Accident Outcome' =
+			SWITCH(
+			    TRUE(),
+			    Fact_Accidents[Killed] > 0 && Fact_Accidents[Injured] > 0, "Fatal + Injury",
+			    Fact_Accidents[Killed] > 0, "Fatal Only",
+			    Fact_Accidents[Injured] > 0, "Injury Only",
+			    "No Injury"
+			)
+		dataType: string
+		lineageTag: 96d1a5eb-9d9d-51a6-ba86-17336a035254
+		summarizeBy: none
+
+	column 'Fatality Group' =
+			SWITCH(
+			    TRUE(),
+			    Fact_Accidents[Killed] >= 2, "Multi-Fatal (2+)",
+			    Fact_Accidents[Killed] = 1, "Single Fatal (1)",
+			    "Non-Fatal (0)"
+			)
+		dataType: string
+		lineageTag: 08c241be-241c-530e-b189-0bda748c30be
+		summarizeBy: none
+
+	column 'Casualty Group' =
+			SWITCH(
+			    TRUE(),
+			    Fact_Accidents[Casualties] >= 5, "Mass Casualty (5+)",
+			    Fact_Accidents[Casualties] >= 2, "Multiple (2-4)",
+			    Fact_Accidents[Casualties] = 1, "Single (1)",
+			    "None (0)"
+			)
+		dataType: string
+		lineageTag: 1d8539a6-9545-5f49-9799-02fcacb8f157
+		summarizeBy: none
+		sortByColumn: 'Casualty Group Sort'
+
+	column 'Casualty Group Sort' =
+			SWITCH(
+			    TRUE(),
+			    Fact_Accidents[Casualties] = 0, 1,
+			    Fact_Accidents[Casualties] = 1, 2,
+			    Fact_Accidents[Casualties] <= 4, 3,
+			    4
+			)
+		dataType: int64
+		isHidden
+		lineageTag: ccb47327-4789-5f57-afbc-b01fb717a8b8
+		summarizeBy: none
+
+	column 'Risk Score' = Fact_Accidents[Killed] * 10 + Fact_Accidents[Injured] * 2
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9b5536f7-e112-54f1-994a-cd9379e082ca
+		summarizeBy: sum
+
+	partition Fact_Accidents = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFilePath), [Delimiter=",", Columns=14, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"Accident ID", type text}, {"Date", type date}, {"Time", type text}, {"Hour", Int64.Type}, {"City", type text}, {"Road Type", type text}, {"Junction Type", type text}, {"Weather", type text}, {"Traffic Congestion", type text}, {"Cause", type text}, {"Road User", type text}, {"Severity", type text}, {"Killed", Int64.Type}, {"Injured", Int64.Type}}, "en-US"),
+			    TrimmedText = Table.TransformColumns(ChangedTypes, {{"City", Text.Trim, type text}, {"Road Type", Text.Trim, type text}, {"Junction Type", Text.Trim, type text}, {"Weather", Text.Trim, type text}, {"Traffic Congestion", Text.Trim, type text}, {"Cause", Text.Trim, type text}, {"Road User", Text.Trim, type text}, {"Severity", Text.Trim, type text}}),
+			    AddSeverityOrder = Table.AddColumn(TrimmedText, "Severity Order", each if [Severity] = "Fatal" then 1 else if [Severity] = "Injury" then 2 else if [Severity] = "No Injury" then 3 else 4, Int64.Type)
+			in
+			    AddSeverityOrder
